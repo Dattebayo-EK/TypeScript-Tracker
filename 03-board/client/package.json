@@ -1,0 +1,22 @@
+{
+  "type": "module",
+  "private": true,
+  "version": "1.0.0",
+  "name": "board-client",
+  "scripts": {
+    "dev": "vite",
+    "check": "tsc --noEmit",
+    "build": "tsc --noEmit && vite build"
+  },
+  "dependencies": {
+    "react": "19.2.3",
+    "react-dom": "19.2.3"
+  },
+  "devDependencies": {
+    "typescript": "6.0.3",
+    "vite": "8.0.0",
+    "@types/react": "19.2.7",
+    "@types/react-dom": "19.2.3",
+    "@types/node": "24.10.1"
+  }
+}

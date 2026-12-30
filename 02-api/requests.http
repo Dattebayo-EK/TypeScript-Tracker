@@ -1,0 +1,136 @@
+@host = http://127.0.0.1:3000
+@tasks = {{host}}/api/tasks
+
+# Выполняйте по порядку на пустой БД. После перезапуска продолжайте с п. 11.
+# Для запросов с JSON нужен заголовок Content-Type. После ошибок сверяйте список.
+
+### 1. 200, status ok и service tasks-api
+GET {{host}}/health
+
+### 1. 200, пустой массив []
+GET {{tasks}}
+
+### 2. 201, План, todo, normal, Location с новым id
+# @name first
+POST {{tasks}}
+Content-Type: application/json
+
+{"title":"  План  "}
+
+### 3. 201, Б, high, todo. id назначает БД
+# @name second
+POST {{tasks}}
+Content-Type: application/json
+
+{"title":"Б","priority":"high","id":111,"status":"done"}
+
+### 4. 400, неверный заголовок
+POST {{tasks}}
+Content-Type: application/json
+
+{"title":42}
+
+### 4. 400, неверный заголовок
+POST {{tasks}}
+Content-Type: application/json
+
+{"title":"  "}
+
+### 4. 400, неверный заголовок
+POST {{tasks}}
+Content-Type: application/json
+
+{"title":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"}
+
+### 5. 400, неверный приоритет
+POST {{tasks}}
+Content-Type: application/json
+
+{"title":"В","priority":" HIGH "}
+
+### 5. 400, приоритет null
+PATCH {{tasks}}/{{first.response.body.$.id}}
+Content-Type: application/json
+
+{"priority":null}
+
+### 5. 400, неверный статус
+PATCH {{tasks}}/{{first.response.body.$.id}}
+Content-Type: application/json
+
+{"status":"bad"}
+
+### 4–5. 200, исходные две задачи по возрастанию id
+GET {{tasks}}
+
+### 6. 200, первая задача
+GET {{tasks}}/{{first.response.body.$.id}}
+
+### 6. 404, задача отсутствует
+GET {{tasks}}/999
+
+### 6. 400, неверный id
+GET {{tasks}}/abc
+
+### 6. 400, неверный id
+GET {{tasks}}/0
+
+### 6. 400, неверный id
+GET {{tasks}}/01
+
+### 7. 200, новый заголовок и done, прежние id и normal
+PATCH {{tasks}}/{{first.response.body.$.id}}
+Content-Type: application/json
+
+{"title":"Проверить API","status":"done"}
+
+### 8. 400, отклонить оба поля
+PATCH {{tasks}}/{{first.response.body.$.id}}
+Content-Type: application/json
+
+{"title":"Новый","status":"bad"}
+
+### 9. 400, пустой объект
+PATCH {{tasks}}/{{first.response.body.$.id}}
+Content-Type: application/json
+
+{}
+
+### 9. 400, только id
+PATCH {{tasks}}/{{first.response.body.$.id}}
+Content-Type: application/json
+
+{"id":45}
+
+### 8–9. 200, Проверить API, done, normal, прежний id
+GET {{tasks}}/{{first.response.body.$.id}}
+
+### 10. 204, пустой ответ
+DELETE {{tasks}}/{{second.response.body.$.id}}
+
+### 10. 404, повторное удаление
+DELETE {{tasks}}/{{second.response.body.$.id}}
+
+### 11. После перезапуска 200, только первая изменённая задача
+GET {{tasks}}
+
+### 12. 400, битый JSON
+POST {{tasks}}
+Content-Type: application/json
+
+{"title":
+
+### 12. 415, text/plain
+POST {{tasks}}
+Content-Type: text/plain
+
+abc
+
+### 12. 413, тело больше 10 КБ
+POST {{tasks}}
+Content-Type: application/json
+
+< ./oversized.json
+
+### 12. 200, список прежний
+GET {{tasks}}
